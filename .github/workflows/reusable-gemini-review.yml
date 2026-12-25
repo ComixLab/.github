@@ -89,7 +89,7 @@ jobs:
                 pull_number: Number(process.env.PR_NUMBER),
                 per_page: 100,
               });
-              const trivial = /(\.(md|mdx|txt|rst|lock|svg|png|jpe?g|gif|ico|pyc|pyo)$|(^|\/)(pnpm-lock\.yaml|package-lock\.json|uv\.lock|poetry\.lock)$)/i;
+              const trivial = /(\.(md|mdx|txt|rst|lock|svg|png|jpe?g|gif|ico)$|(^|\/)(pnpm-lock\.yaml|package-lock\.json|uv\.lock|poetry\.lock)$)/i;
               const changed = files.reduce((n, f) => n + f.additions + f.deletions, 0);
               if (files.length > 0 && files.every((f) => trivial.test(f.filename))) {
                 skip = 'docs-or-lockfile-only';
