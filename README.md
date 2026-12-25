@@ -17,6 +17,7 @@ This repository defines organization-wide community standards, PR/issue template
 | `.github/workflows/reusable-labeler.yml` | Reusable PR path labeler (`actions/labeler`) |
 | `.github/workflows/reusable-gemini-review.yml` | Reusable Gemini PR review (`run-gemini-cli`); triggered by PR open, new commits, or `@gemini-cli /review`; needs `GEMINI_API_KEY` secret; inputs `model` (automatic runs, default `gemini-3.8-flash`), `deep_model` (`@gemini-cli /review deep`, default `gemini-3.1-pro-preview`), `max_auto_changed_lines` (default 3000); automatic runs skip docs/lockfile-only and oversized PRs, comment `@gemini-cli /review` to force; rules come from each repo's `GEMINI.md` |
 | `.github/workflows/gemini-review.yml` | Comment-only trigger (`@gemini-cli /review deep`) so this repo's own PRs can get a deep review from the reusable workflow |
+| `.github/workflows/gemini-config-sync.yml` | Fails PRs where `.gemini/styleguide.md` differs from `GEMINI.md` |
 | `GEMINI.md` | Review rules for this repo |
 | `.gemini/` | Gemini Code Assist app config: `styleguide.md` (mirror of `GEMINI.md`) + `config.yaml` |
 
