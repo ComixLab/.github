@@ -1,13 +1,10 @@
 name: Gemini Review
 
-# Thin trigger; logic lives in the org-wide reusable workflow. Review rules: GEMINI.md.
+# Thin trigger (PR events + `@gemini-cli /review` PR comments; review-event triggers are omitted
+# because bot reviews, e.g. Copilot, would create runs stuck awaiting approval); logic lives in the org-wide reusable workflow. Review rules: GEMINI.md.
 on:
   pull_request:
     types: [opened, synchronize, ready_for_review]
-  pull_request_review_comment:
-    types: [created]
-  pull_request_review:
-    types: [submitted]
   issue_comment:
     types: [created]
 
