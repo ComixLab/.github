@@ -10,7 +10,7 @@ on:
         type: string
         description: Gemini model; needs a billed or free-tier key with access; 2.5-flash is closed to new keys.
         required: false
-        default: gemini-3.5-flash
+        default: gemini-3.1-pro-preview
     secrets:
       GEMINI_API_KEY:
         required: true
