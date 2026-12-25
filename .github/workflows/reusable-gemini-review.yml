@@ -8,9 +8,9 @@ on:
     inputs:
       model:
         type: string
-        description: Gemini model; flash keeps usage inside free-tier rate limits.
+        description: Gemini model; lite tier keeps usage inside free-tier rate limits (2.5-flash is closed to new keys).
         required: false
-        default: gemini-2.5-flash
+        default: gemini-3.5-flash-lite
     secrets:
       GEMINI_API_KEY:
         required: true
