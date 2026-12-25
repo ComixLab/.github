@@ -42,6 +42,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
+      - name: Install uv (if uv.lock exists)
+        if: hashFiles('uv.lock') != ''
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Run Python dependency audit (if uv.lock exists)
         if: hashFiles('uv.lock') != ''
         run: |

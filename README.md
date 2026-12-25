@@ -13,7 +13,7 @@ This repository defines organization-wide community standards, PR/issue template
 | `ISSUE_TEMPLATE/bug_report.yml` | Structured bug report form |
 | `ISSUE_TEMPLATE/feature_request.yml` | Structured feature request form |
 | `.github/labeler.yml` | Path-based PR auto-label rules (`api`, `web`, `infra`, `docs`) |
-| `.github/workflows/reusable-security.yml` | Reusable MIT Gitleaks CLI (`v8.30.0`), Semgrep (`1.99.0`), and Python/Node dependency audits; all jobs use `actions/checkout` v5.1.0 (Node 24) |
+| `.github/workflows/reusable-security.yml` | Reusable MIT Gitleaks CLI (`v8.30.0`), Semgrep (`1.99.0`), and Python (`uv` via `astral-sh/setup-uv` v10.4.2)/Node dependency audits; all jobs use `actions/checkout` v5.1.0 (Node 24) |
 | `.github/workflows/reusable-labeler.yml` | Reusable PR path labeler (`actions/labeler`) |
 | `.github/workflows/reusable-gemini-review.yml` | Reusable Gemini PR review (`run-gemini-cli`); triggered by PR open, new commits, or `@gemini-cli /review`; needs `GEMINI_API_KEY` secret; optional `model` input (default `gemini-3.1-pro-preview`); rules come from each repo's `GEMINI.md` |
 | `.github/workflows/gemini-review.yml` | Trigger so this repo's own PRs are reviewed by the reusable workflow |
