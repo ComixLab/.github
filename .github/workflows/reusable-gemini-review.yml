@@ -8,9 +8,19 @@ on:
     inputs:
       model:
         type: string
-        description: Gemini model; needs a billed or free-tier key with access; 2.5-flash is closed to new keys.
+        description: Model for automatic reviews (cheap/fast tier). Key must have access to it.
+        required: false
+        default: gemini-3.8-flash
+      deep_model:
+        type: string
+        description: Model for on-demand `@gemini-cli /review deep` (stronger, costlier).
         required: false
         default: gemini-3.1-pro-preview
+      max_auto_changed_lines:
+        type: number
+        description: Automatic runs skip PRs with more changed lines than this; comment `@gemini-cli /review` to force.
+        required: false
+        default: 3000
     secrets:
       GEMINI_API_KEY:
         required: true
@@ -45,21 +55,53 @@ jobs:
     outputs:
       additional_context: ${{ steps.extract.outputs.additional_context }}
       pr_number: ${{ steps.extract.outputs.pr_number }}
+      model: ${{ steps.extract.outputs.model }}
+      skip: ${{ steps.extract.outputs.skip }}
     steps:
-      - name: Extract request
+      - name: Extract request and decide whether to review
         id: extract
         uses: actions/github-script@ed597411d8f924073f98dfc5c65a23a2325f34cd # v8
         env:
           # Untrusted text: passed via env, never interpolated into the script body.
           REQUEST: ${{ github.event.comment.body || github.event.review.body || '' }}
           PR_NUMBER: ${{ github.event.pull_request.number || github.event.issue.number }}
+          MODEL: ${{ inputs.model }}
+          DEEP_MODEL: ${{ inputs.deep_model }}
+          MAX_LINES: ${{ inputs.max_auto_changed_lines }}
         with:
           script: |
-            const extra = process.env.REQUEST.replace(/^@gemini-cli \/review/, '').trim();
+            const request = process.env.REQUEST;
+            const explicit = request.startsWith('@gemini-cli /review');
+            const deep = /^@gemini-cli \/review\s+deep\b/.test(request);
+            const extra = request
+              .replace(/^@gemini-cli \/review(\s+deep\b)?/, '')
+              .trim();
             core.setOutput('additional_context', extra);
             core.setOutput('pr_number', process.env.PR_NUMBER);
+            core.setOutput('model', deep ? process.env.DEEP_MODEL : process.env.MODEL);
+
+            // Cost guard for automatic runs only; an explicit comment always reviews.
+            let skip = '';
+            if (!explicit) {
+              const files = await github.paginate(github.rest.pulls.listFiles, {
+                owner: context.repo.owner,
+                repo: context.repo.repo,
+                pull_number: Number(process.env.PR_NUMBER),
+                per_page: 100,
+              });
+              const trivial = /(\.(md|mdx|txt|rst|lock|svg|png|jpe?g|gif|ico)$|(^|\/)(pnpm-lock\.yaml|package-lock\.json|uv\.lock|poetry\.lock)$)/i;
+              const changed = files.reduce((n, f) => n + f.additions + f.deletions, 0);
+              if (files.length > 0 && files.every((f) => trivial.test(f.filename))) {
+                skip = 'docs-or-lockfile-only';
+              } else if (changed > Number(process.env.MAX_LINES)) {
+                skip = `too-large (${changed} changed lines)`;
+              }
+            }
+            if (skip) core.notice(`Skipping automatic Gemini review: ${skip}. Comment "@gemini-cli /review" to force.`);
+            core.setOutput('skip', skip ? 'true' : 'false');
 
       - name: Acknowledge request
+        if: ${{ steps.extract.outputs.skip != 'true' && github.event.action != 'synchronize' }}
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ steps.extract.outputs.pr_number }}
@@ -72,6 +114,7 @@ jobs:
   review:
     name: Review
     needs: dispatch
+    if: ${{ needs.dispatch.outputs.skip != 'true' }}
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
@@ -107,13 +150,13 @@ jobs:
           GITHUB_TOKEN: ${{ github.token }}
         with:
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
-          gemini_model: ${{ inputs.model }}
+          gemini_model: ${{ needs.dispatch.outputs.model }}
           gemini_debug: ${{ fromJSON(vars.GEMINI_DEBUG || false) }}
           workflow_name: gemini-review
           github_pr_number: ${{ needs.dispatch.outputs.pr_number }}
           settings: |-
             {
-              "model": { "maxSessionTurns": 25 },
+              "model": { "maxSessionTurns": 15 },
               "mcpServers": {
                 "github": {
                   "command": "docker",
