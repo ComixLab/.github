@@ -13,7 +13,7 @@ This repository defines organization-wide community standards, PR/issue template
 | `ISSUE_TEMPLATE/bug_report.yml` | Structured bug report form |
 | `ISSUE_TEMPLATE/feature_request.yml` | Structured feature request form |
 | `.github/labeler.yml` | Path-based PR auto-label rules (`api`, `web`, `infra`, `docs`) |
-| `.github/workflows/reusable-security.yml` | Reusable MIT Gitleaks CLI (`v8.30.0`), Semgrep (`1.99.0`), and Python/Node dependency audits |
+| `.github/workflows/reusable-security.yml` | Reusable MIT Gitleaks CLI (`v8.30.0`), Semgrep (`1.99.0`), and Python/Node dependency audits; all jobs use `actions/checkout` v5.1.0 (Node 24) |
 | `.github/workflows/reusable-labeler.yml` | Reusable PR path labeler (`actions/labeler`) |
 
 ## Security & Supply-Chain Policy
