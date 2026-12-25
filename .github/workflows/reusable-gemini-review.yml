@@ -156,7 +156,7 @@ jobs:
           github_pr_number: ${{ needs.dispatch.outputs.pr_number }}
           settings: |-
             {
-              "model": { "maxSessionTurns": 15 },
+              "model": { "maxSessionTurns": 25 },
               "mcpServers": {
                 "github": {
                   "command": "docker",
