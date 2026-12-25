@@ -31,3 +31,5 @@
 ### 4. Documentation & README Sync (Zero-Drift Rule)
 - [ ] All affected `README.md`, `AGENTS.md`, `docs/`, schemas, and examples are updated in this same PR (or confirmed still accurate)
 - [ ] PR title follows Conventional Commits (`feat:`, `fix:`, `refactor:`, `chore:`, `adr:`, `docs:`)
+
+<!-- Gemini review: comment `@gemini-cli /review` (fast) or `@gemini-cli /review deep` (stronger). See CONTRIBUTING.md. -->
