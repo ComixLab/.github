@@ -156,7 +156,7 @@ jobs:
           github_pr_number: ${{ needs.dispatch.outputs.pr_number }}
           settings: |-
             {
-              "model": { "maxSessionTurns": 30 },
+              "model": { "maxSessionTurns": 40 },
               "mcpServers": {
                 "github": {
                   "command": "docker",
@@ -192,7 +192,7 @@ jobs:
             3. Create a pending review with `pull_request_review_write` (method `create`), add one `add_comment_to_pending_review` per finding with a severity tag and a `suggestion` block when a fix is concrete, then submit with `pull_request_review_write` (method `submit_pending`, event `COMMENT` only; never APPROVE or REQUEST_CHANGES).
             4. The submit step MUST include a non-empty summary body using the sections "## 📋 Review Summary" and "## 🔍 General Feedback".
 
-            Budget: the session is hard-capped and a review that is never submitted is worthless. Make at most 10 read-only lookups (file reads/searches) beyond the diff, only to confirm a specific suspected defect, then submit. You MUST submit the review (step 3) by your 18th tool call even if some points are unverified; omit unverified points rather than exploring further.
+            Budget: the session is hard-capped and a review that is never submitted is worthless. Make at most 6 read-only lookups (file reads/searches) beyond the diff, only to confirm a specific suspected defect, then submit. You MUST submit the review (step 3) by your 14th tool call even if some points are unverified; omit unverified points rather than exploring further. After `submit_pending` succeeds, make NO further tool calls: reply with one short sentence and stop.
 
             Only report issues you verified in the diff or the files you read; do not speculate about runtime behavior. Rate severity honestly: High only for defects that break behavior or security.
 
