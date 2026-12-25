@@ -108,6 +108,7 @@ jobs:
         with:
           gemini_api_key: ${{ secrets.GEMINI_API_KEY }}
           gemini_model: ${{ inputs.model }}
+          gemini_debug: ${{ fromJSON(vars.GEMINI_DEBUG || false) }}
           workflow_name: gemini-review
           github_pr_number: ${{ needs.dispatch.outputs.pr_number }}
           settings: |-
