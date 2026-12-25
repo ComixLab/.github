@@ -15,8 +15,16 @@ This repository defines organization-wide community standards, PR/issue template
 | `.github/labeler.yml` | Path-based PR auto-label rules (`api`, `web`, `infra`, `docs`) |
 | `.github/workflows/reusable-security.yml` | Reusable MIT Gitleaks CLI (`v8.30.0`), Semgrep (`1.99.0`), and Python/Node dependency audits |
 | `.github/workflows/reusable-labeler.yml` | Reusable PR path labeler (`actions/labeler`) |
+| `.github/workflows/reusable-gemini-review.yml` | Reusable Gemini PR review (`run-gemini-cli`); triggered by PR open or `@gemini-cli /review`; needs `GEMINI_API_KEY` secret; rules come from each repo's `GEMINI.md` |
+| `.github/workflows/gemini-review.yml` | Trigger so this repo's own PRs are reviewed by the reusable workflow |
+| `GEMINI.md` | Review rules for this repo |
 
 ## Security & Supply-Chain Policy
 - Every third-party GitHub Action in this repository is pinned to a verified full 40-character commit SHA.
 - Secret scanning and push protection are enabled org-wide on public repositories.
 - Any change to workflows, templates, or governance policies must update this `README.md` in the same PR.
+
+## Adopting Gemini Review in a Repo
+1. Add secret `GEMINI_API_KEY` (repo or org level).
+2. Add `.github/workflows/gemini-review.yml` calling `ComixLab/.github/.github/workflows/reusable-gemini-review.yml@main` with `secrets: GEMINI_API_KEY` and job permissions `contents: read`, `issues: write`, `pull-requests: write`.
+3. Add a repo-specific `GEMINI.md` with review rules, and gitignore `.gemini/context.json`, `.gemini/telemetry.log`, `gha-creds-*.json`.
