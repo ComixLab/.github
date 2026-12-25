@@ -16,8 +16,9 @@ This repository defines organization-wide community standards, PR/issue template
 | `.github/workflows/reusable-security.yml` | Reusable MIT Gitleaks CLI (`v8.30.0`), Semgrep (`1.99.0`), and Python (`uv` via `astral-sh/setup-uv` v10.4.2)/Node dependency audits; all jobs use `actions/checkout` v5.1.0 (Node 24) |
 | `.github/workflows/reusable-labeler.yml` | Reusable PR path labeler (`actions/labeler`) |
 | `.github/workflows/reusable-gemini-review.yml` | Reusable Gemini PR review (`run-gemini-cli`); triggered by PR open, new commits, or `@gemini-cli /review`; needs `GEMINI_API_KEY` secret; inputs `model` (automatic runs, default `gemini-3.8-flash`), `deep_model` (`@gemini-cli /review deep`, default `gemini-3.1-pro-preview`), `max_auto_changed_lines` (default 3000); automatic runs skip docs/lockfile-only and oversized PRs, comment `@gemini-cli /review` to force; rules come from each repo's `GEMINI.md` |
-| `.github/workflows/gemini-review.yml` | Trigger so this repo's own PRs are reviewed by the reusable workflow |
+| `.github/workflows/gemini-review.yml` | Comment-only trigger (`@gemini-cli /review deep`) so this repo's own PRs can get a deep review from the reusable workflow |
 | `GEMINI.md` | Review rules for this repo |
+| `.gemini/` | Gemini Code Assist app config: `styleguide.md` (mirror of `GEMINI.md`) + `config.yaml` |
 
 ## Security & Supply-Chain Policy
 - Every third-party GitHub Action in this repository is pinned to a verified full 40-character commit SHA.
@@ -25,6 +26,7 @@ This repository defines organization-wide community standards, PR/issue template
 - Any change to workflows, templates, or governance policies must update this `README.md` in the same PR.
 
 ## Adopting Gemini Review in a Repo
+Automatic reviews come from the free [Gemini Code Assist](https://github.com/apps/gemini-code-assist) GitHub app (install it on the repo, add `.gemini/styleguide.md` + `.gemini/config.yaml`; 33 PR reviews/day on the free tier). The steps below add the optional on-demand deep review; the caller should trigger only on `issue_comment`.
 1. Add secret `GEMINI_API_KEY` (repo or org level).
 2. Add `.github/workflows/gemini-review.yml` calling `ComixLab/.github/.github/workflows/reusable-gemini-review.yml@main` with `secrets: GEMINI_API_KEY` and job permissions `contents: read`, `issues: write`, `pull-requests: write`.
 3. Add a repo-specific `GEMINI.md` with review rules, and gitignore `.gemini/context.json`, `.gemini/telemetry.log`, `gha-creds-*.json`.
